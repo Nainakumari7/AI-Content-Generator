@@ -1,7 +1,14 @@
 import sys
 import argparse
-from app.config import settings
-from app.exceptions import ConfigurationError, SecurityValidationError, OutputValidationError
+from app.config import settings, ConfigurationError
+
+class SecurityValidationError(Exception):
+    """Raised when input validation or prompt injection is detected."""
+    pass
+
+class OutputValidationError(Exception):
+    """Raised when generated output fails security checks."""
+    pass
 from app.validators import InputSecurityValidator, OutputSecurityValidator
 from app.security import escape_user_input
 from app.audit_logger import log_event

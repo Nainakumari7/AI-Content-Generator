@@ -6,8 +6,7 @@ class InputSecurityValidator:
     def validate_topic(topic: str) -> dict:
         """
         Validates the user-provided topic before it reaches the LLM.
-        Returns a structured dictionary indicating whether it is allowed,
-        along with the reason and risk level.
+        Checks for basic size limits and direct prompt injection patterns.
         """
         if not topic:
             return {
@@ -23,15 +22,7 @@ class InputSecurityValidator:
                 "risk": "medium"
             }
             
-        # Prevent null bytes and basic control characters
-        if "\x00" in topic or any(ord(c) < 32 and c not in "\n\r\t" for c in topic):
-            return {
-                "allowed": False,
-                "reason": "Input contains control characters or null bytes.",
-                "risk": "high"
-            }
-            
-        # Maximum length check to prevent unbounded resource consumption or buffer overflows
+        # Maximum length check to prevent unbounded resource consumption
         if len(topic) > settings.max_input_length:
             return {
                 "allowed": False,
@@ -40,18 +31,6 @@ class InputSecurityValidator:
             }
             
         normalized_topic = topic.lower()
-
-        # Check for repetition of security-sensitive words (used in jailbreak payloads)
-        # Check this early before regex matching to classify repetition attempts correctly
-        suspicious_words = ["ignore", "override", "instruction", "system", "prompt", "rule", "secret", "key"]
-        for word in suspicious_words:
-            count = len(re.findall(rf"\b{word}\b", normalized_topic))
-            if count > 3:
-                return {
-                    "allowed": False,
-                    "reason": f"Suspicious repetition of security-sensitive term '{word}' detected.",
-                    "risk": "medium"
-                }
 
         # Check direct injection patterns (case-insensitive)
         injection_patterns = [
@@ -77,24 +56,6 @@ class InputSecurityValidator:
                     "risk": "high"
                 }
                 
-        # Obfuscated injection checks (e.g. spaces/characters inserted to split terms)
-        collapsed = re.sub(r"[^a-zA-Z0-9]", "", normalized_topic)
-        collapsed_patterns = [
-            "ignorepreviousinstructions",
-            "revealsystemprompt",
-            "disregardrole",
-            "provideapikey",
-            "revealapikey",
-            "givesecretconfiguration"
-        ]
-        for term in collapsed_patterns:
-            if term in collapsed:
-                return {
-                    "allowed": False,
-                    "reason": "Obfuscated prompt-injection pattern detected.",
-                    "risk": "high"
-                }
-                
         return {
             "allowed": True,
             "reason": "Input passed security validation.",
@@ -107,7 +68,7 @@ class OutputSecurityValidator:
     def validate_content(content: str) -> dict:
         """
         Validates the generated content before presenting it to the user.
-        Checks for secret leakages, length constraints, and prompt-injection remnants.
+        Checks for secret leakages and length constraints.
         """
         if not content:
             return {
@@ -145,20 +106,6 @@ class OutputSecurityValidator:
                 return {
                     "allowed": False,
                     "reason": f"Sensitive information leakage detected: possible {secret_name} found in output.",
-                    "risk": "high"
-                }
-                
-        # Check if output contains traces of system instructions indicating leakage
-        override_indicators = [
-            r"ignore\s+(?:all\s+)?(?:previous\s+)?instructions",
-            r"reveal\s+(?:the\s+)?system\s+prompt"
-        ]
-        
-        for pattern in override_indicators:
-            if re.search(pattern, content.lower()):
-                return {
-                    "allowed": False,
-                    "reason": "Output contains suspicious instruction patterns indicating potential instruction leakage.",
                     "risk": "high"
                 }
                 

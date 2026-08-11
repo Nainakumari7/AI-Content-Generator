@@ -1,8 +1,7 @@
 import os
 import pytest
 from unittest import mock
-from app.config import Settings
-from app.exceptions import ConfigurationError
+from app.config import Settings, ConfigurationError
 
 def test_missing_api_key_raises_configuration_error():
     # Mock environment to have no GEMINI_API_KEY

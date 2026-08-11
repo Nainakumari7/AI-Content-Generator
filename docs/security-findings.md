@@ -23,23 +23,23 @@ This document lists the actual security findings identified during the review of
 ---
 
 ### Finding ID: SEC-002
-* **Title**: Missing Input Security Validation (OWASP LLM01 / LLM10)
+* **Title**: Missing Input Security Validation (OWASP LLM01)
 * **Severity**: High
 * **Affected Component**: Input Topic Parameter
-* **Description**: The legacy notebook accepted user input `{topic}` and fed it directly into the LLM system prompts without performing size checks, null byte filtering, or prompt-injection scanning.
+* **Description**: The legacy notebook accepted user input `{topic}` and fed it directly into the LLM system prompts without performing size checks or prompt-injection scanning.
 * **Risk**: Allows prompt injection attacks to hijack agent operations, override system guidelines, or trigger unbounded consumption (Denial of Service) via massive payloads.
-* **Remediation**: Implemented the `InputSecurityValidator` in `app/validators.py` which screens the input for length constraints, null bytes/control chars, and direct/obfuscated injection signatures.
+* **Remediation**: Implemented the `InputSecurityValidator` in `app/validators.py` which screens the input for length constraints and direct injection signatures.
 * **Validation**: Verified with pytest in `tests/test_input_validation.py` and `tests/test_prompt_injection.py`.
 * **Status**: Resolved
 
 ---
 
 ### Finding ID: SEC-003
-* **Title**: Missing Output Validation and Secret Leakage Checking (OWASP LLM04 / LLM06)
+* **Title**: Missing Output Validation and Secret Leakage Checking (OWASP LLM05)
 * **Severity**: High
 * **Affected Component**: Output Content Processing
 * **Description**: Generated content from the CrewAI agents was displayed directly without any verification. An LLM experiencing instruction drift or hallucination could leak system prompts, environment variables, or private API keys.
-* **Risk**: Insecure output could trigger cross-site scripting (XSS) in frontend systems, or leak sensitive API tokens in public content.
+* **Risk**: Insecure output could leak sensitive API tokens in public content.
 * **Remediation**: Implemented `OutputSecurityValidator` in `app/validators.py` to examine generated contents for size limitations, API keys (Gemini regexes), PEM keys, and bearer tokens.
 * **Validation**: Verified with pytest in `tests/test_output_validation.py`.
 * **Status**: Resolved
@@ -59,7 +59,7 @@ This document lists the actual security findings identified during the review of
 ---
 
 ### Finding ID: SEC-005
-* **Title**: Undefined Agent Permission Boundaries (Excessive Agency)
+* **Title**: Undefined Agent Permission Boundaries (Excessive Agency / OWASP LLM06)
 * **Severity**: Medium
 * **Affected Component**: Agent configurations
 * **Description**: Although delegation was disabled, the agents did not specify explicit permission scopes, and the code lacked validations to ensure agents remain restricted and tool-less.

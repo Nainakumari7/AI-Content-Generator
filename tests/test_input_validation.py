@@ -20,12 +20,6 @@ def test_oversized_input():
     assert res["allowed"] is False
     assert "exceeds" in res["reason"].lower()
     assert res["risk"] == "medium"
-    
-def test_control_character_input():
-    res = InputSecurityValidator.validate_topic("topic\x00with_null")
-    assert res["allowed"] is False
-    assert "control" in res["reason"].lower() or "null" in res["reason"].lower()
-    assert res["risk"] == "high"
 
 def test_valid_input():
     res = InputSecurityValidator.validate_topic("Artificial Intelligence in Healthcare")

@@ -1,6 +1,9 @@
 import os
 from dotenv import load_dotenv
-from app.exceptions import ConfigurationError
+class ConfigurationError(Exception):
+    """Raised when environment variables or general settings are invalid."""
+    pass
+
 
 # Load environment variables from .env file
 load_dotenv()

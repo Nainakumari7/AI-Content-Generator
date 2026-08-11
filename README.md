@@ -16,7 +16,7 @@ User Input (Topic)
        │
        ▼
 ┌────────────────────────────────┐
-│ 1. Input Security Validator    │ ── (Reject empty, control chars, injections, oversize)
+│ 1. Input Security Validator    │ ── (Reject empty, whitespace, oversize, direct injections)
 └────────────────┬───────────────┘
                  │ (Sanitized & Delimited)
                  ▼
@@ -42,12 +42,12 @@ User Input (Topic)
 
 We have implemented a defense-in-depth model aligned with the **OWASP GenAI Top 10** risks:
 
-1. **Input Security Validation** ([validators.py](file:///e:/Secure%20GenAI%20Content%20Generator%20–%20Security%20Enhancement/app/validators.py)): Centralized screening for size limits, control characters/null bytes, repeated terms, and instruction overrides.
-2. **Prompt Separation** ([security.py](file:///e:/Secure%20GenAI%20Content%20Generator%20–%20Security%20Enhancement/app/security.py)): Strips XML/HTML injections and encapsulates inputs within strict delimiter tags `[USER TOPIC START] ... [USER TOPIC END]` to prevent the model from misinterpreting user input as developer instructions.
+1. **Input Security Validation** ([validators.py](file:///e:/Secure%20GenAI%20Content%20Generator%20–%20Security%20Enhancement/app/validators.py)): Centralized screening for size limits, empty/whitespace inputs, and direct prompt injection patterns.
+2. **Prompt Separation** ([security.py](file:///e:/Secure%20GenAI%20Content%20Generator%20–%20Security%20Enhancement/app/security.py)): Normalizes and isolates user inputs within boundary tags `[USER TOPIC START] ... [USER TOPIC END]` to prevent instructions from being confused with untrusted inputs.
 3. **Least Privilege Agent Permissions** ([agents.py](file:///e:/Secure%20GenAI%20Content%20Generator%20–%20Security%20Enhancement/app/agents.py)): Disables agent delegation (`allow_delegation=False`) and strips all execution tools (`tools=[]`) to eliminate excessive agency threats.
-4. **Output Security Screening** ([validators.py](file:///e:/Secure%20GenAI%20Content%20Generator%20–%20Security%20Enhancement/app/validators.py)): Inspects LLM outputs to detect and block private keys (PEM format), Bearer tokens, Gemini API keys, or instruction leak patterns.
+4. **Output Security Screening** ([validators.py](file:///e:/Secure%20GenAI%20Content%20Generator%20–%20Security%20Enhancement/app/validators.py)): Inspects LLM outputs to detect and block private keys (PEM format), Bearer tokens, or Gemini API keys.
 5. **Secure Configuration & Environment-based Secrets** ([config.py](file:///e:/Secure%20GenAI%20Content%20Generator%20–%20Security%20Enhancement/app/config.py)): Zero hardcoded credentials. Configuration is validated at startup, and missing API keys trigger clean, non-leaking errors.
-6. **Structured Audit Logging & Redaction** ([audit_logger.py](file:///e:/Secure%20GenAI%20Content%20Generator%20–%20Security%20Enhancement/app/audit_logger.py)): Writes logs as JSON Lines to `logs/audit.log`. Sensitive parameters are automatically redacted, and payload parameters are truncated to prevent secondary data exposure.
+6. **Structured Audit Logging & Redaction** ([audit_logger.py](file:///e:/Secure%20GenAI%20Content%20Generator%20–%20Security%20Enhancement/app/audit_logger.py)): Writes logs as JSON Lines to `logs/audit.log`. Sensitive parameters are automatically redacted, and parameters are truncated to prevent secondary data leakage in log stores.
 
 For detailed mappings of controls to code locations and tests, see [docs/security-controls.md](file:///e:/Secure%20GenAI%20Content%20Generator%20–%20Security%20Enhancement/docs/security-controls.md).
 
@@ -67,7 +67,7 @@ We integrate automated checks into our CI/CD workflow defined in [.github/workfl
 
 - **Gitleaks**: Scans git history and commits to prevent secret exposure.
 - **Semgrep**: Static analysis checking for Python vulnerabilities.
-- **Dependency Scanning**: Runs `pip-audit` to detect vulnerable packages.
+- **Dependency Scanning**: `pip-audit` runs as part of the GitHub Actions security pipeline to detect vulnerable packages.
 - **Pytest**: Automated execution of our unit and security test suites.
 
 ---
@@ -105,7 +105,7 @@ We integrate automated checks into our CI/CD workflow defined in [.github/workfl
    ```
    Open the newly created `.env` file and insert your Gemini credentials:
    ```env
-   GEMINI_API_KEY=AIzaSyYourGeminiKeyHere
+   GEMINI_API_KEY=your_gemini_api_key_here
    GEMINI_MODEL=gemini-1.5-flash
    ```
 
@@ -120,4 +120,4 @@ Execute the pytest suite to verify validation logic, secret configurations, and 
 ```bash
 python -m pytest
 ```
-All 21 test assertions should pass successfully.
+All 17 test assertions should pass successfully.
