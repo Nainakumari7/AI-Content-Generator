@@ -1,0 +1,9 @@
+# Core Application Dependencies
+crewai>=0.28.0,<0.40.0
+langchain>=0.1.0,<0.2.0
+langchain-google-genai>=1.0.0,<2.0.0
+python-dotenv>=1.0.0
+
+# Testing & Security Auditing
+pytest>=8.0.0
+pip-audit>=2.7.0
