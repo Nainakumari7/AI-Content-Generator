@@ -11,7 +11,7 @@ load_dotenv()
 class Settings:
     def __init__(self):
         self.gemini_api_key = os.getenv("GEMINI_API_KEY")
-        self.gemini_model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+        self.gemini_model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
         
         try:
             self.max_input_length = int(os.getenv("MAX_INPUT_LENGTH", "200"))
