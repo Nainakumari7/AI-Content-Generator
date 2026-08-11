@@ -67,3 +67,16 @@ This document lists the actual security findings identified during the review of
 * **Remediation**: Defined strict, tool-less agent instances with `tools=[]` and `allow_delegation=False`, ensuring boundaries are programmatically asserted.
 * **Validation**: Verified with pytest in `tests/test_agent_boundaries.py`.
 * **Status**: Resolved
+
+---
+
+### Finding ID: SEC-006
+* **Title**: Outdated Core Library Dependencies (OWASP LLM03)
+* **Severity**: High / Medium
+* **Affected Component**: Pinned requirements in `requirements.txt`
+* **Description**: Running local `pip-audit` dependency scanning reports 64 vulnerabilities in 10 transitive packages (such as `langchain`, `pypdf`, `protobuf`, `langsmith`, and `gptcache`).
+* **Risk**: Vulnerable downstream libraries could expose the application to denial of service, path traversal (e.g. in pypdf), or remote code execution.
+* **Remediation**: The core dependencies (`crewai` and `langchain`) require these specific versions to function in their current release state. The remediation decision is to accept the residual risk of these package versions locally, while pinning safe version ranges in `requirements.txt` to receive security patches.
+* **Validation**: Documented scan results and output list.
+* **Status**: Accepted Risk (Residual)
+
