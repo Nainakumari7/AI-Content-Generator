@@ -1,1 +1,1 @@
-Secure multi-agent AI content generator built with Python, CrewAI, LangChain, and Gemini, with input/output validation, secret management, agent boundaries, audit logging, and DevSecOps security scanning.
+
