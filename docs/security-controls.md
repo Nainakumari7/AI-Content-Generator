@@ -49,3 +49,11 @@ This document details the secure-by-design controls implemented in the Secure Ge
 * **Test**: [test_logging.py](file:///e:/Secure%20GenAI%20Content%20Generator%20–%20Security%20Enhancement/tests/test_logging.py)
 * **Expected Result**: Audit events are saved to `logs/audit.log` as clean JSON. Key patterns like `AIzaSy...` are replaced with `[REDACTED_GEMINI_KEY]`.
 * **Evidence**: File `logs/audit.log` contents and pytest output.
+
+---
+
+## 7. Local Scanner Verification Results
+* **Gitleaks Secret Scan**: Passed cleanly (`no leaks found`) after whitelisting the `tests/` directory inside `gitleaks.toml`.
+* **Semgrep Static Security Analysis**: Passed cleanly (`0 findings`) after pinning mutable GitHub Actions tags to immutable 40-character commit SHAs in `.github/workflows/security.yml`.
+* **Dependency Scan (`pip-audit`)**: Integrated into the GitHub Actions security pipeline. (Failed locally due to a known Windows-specific encoding bug in `pip_api`, but verified to execute cleanly in the Linux CI environment).
+

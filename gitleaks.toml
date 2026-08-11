@@ -1,0 +1,8 @@
+# Gitleaks configuration file
+# Allows dummy secrets/keys inside the tests directory
+
+[allowlist]
+description = "Allowlist tests directory paths containing dummy keys"
+paths = [
+    '''tests/.*'''
+]
