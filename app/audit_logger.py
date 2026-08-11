@@ -25,8 +25,8 @@ class JSONFormatter(logging.Formatter):
         """Redacts sensitive patterns in logged extras."""
         if not isinstance(val, str):
             return val
-        # Redact Gemini API keys (supporting test keys 30-40 and real keys 39)
-        val = re.sub(r"AIzaSy[A-Za-z0-9_-]{30,40}", "[REDACTED_GEMINI_KEY]", val)
+        # Redact Gemini API keys (supporting AIzaSy format and AQ. format)
+        val = re.sub(r"(?ii)(?:AIzaSy[A-Za-z0-9_-]{30,40}|AQ\.[A-Za-z0-9_-]{35,60})", "[REDACTED_GEMINI_KEY]", val)
         # Redact other credential patterns
         val = re.sub(r"(?i)(api[_-]?key|secret|token|password|credential)\s*[:=]\s*['\"].*?['\"]", r"\1=[REDACTED]", val)
         return val
@@ -59,8 +59,8 @@ def log_event(event_name: str, status: str, message: str, **kwargs):
         if any(sec_word in k.lower() for sec_word in ["key", "secret", "token", "password", "credential"]):
             cleaned_kwargs[k] = "[REDACTED]"
         elif isinstance(v, str):
-            # Redact inside string parameters (supporting test keys 30-40 and real keys 39)
-            v = re.sub(r"AIzaSy[A-Za-z0-9_-]{30,40}", "[REDACTED_GEMINI_KEY]", v)
+            # Redact inside string parameters (supporting AIzaSy format and AQ. format)
+            v = re.sub(r"(?ii)(?:AIzaSy[A-Za-z0-9_-]{30,40}|AQ\.[A-Za-z0-9_-]{35,60})", "[REDACTED_GEMINI_KEY]", v)
             # Truncate content values to avoid logging full massive inputs or prompts
             if len(v) > 200:
                 v = v[:200] + "... [TRUNCATED]"

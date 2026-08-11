@@ -93,9 +93,9 @@ class OutputSecurityValidator:
             }
             
         # Secret/credential leakage detection
-        # Match Gemini key pattern: support test keys (length 30-40) and standard keys (length 39)
+        # Match Gemini key pattern: support AIzaSy format (30-40 chars) and AQ. format (35-60 chars)
         secret_patterns = {
-            "Gemini API Key": r"AIzaSy[A-Za-z0-9_-]{30,40}",
+            "Gemini API Key": r"(?:AIzaSy[A-Za-z0-9_-]{30,40}|AQ\.[A-Za-z0-9_-]{35,60})",
             "Generic API Key/Token": r"(?:api[_-]?key|secret|token|password|credential)\s*[:=]\s*['\"][A-Za-z0-9_]{16,}['\"]",
             "Bearer Token": r"bearer\s+[A-Za-z0-9\-._~+/]+=*",
             "PEM Private Key": r"-----BEGIN\s+PRIVATE\s+KEY-----"

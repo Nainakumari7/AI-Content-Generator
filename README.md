@@ -106,7 +106,7 @@ We integrate automated checks into our CI/CD workflow defined in [.github/workfl
    Open the newly created `.env` file and insert your Gemini credentials:
    ```env
    GEMINI_API_KEY=your_gemini_api_key_here
-   GEMINI_MODEL=gemini-1.5-flash
+   GEMINI_MODEL=gemini-2.5-flash
    ```
 
 ### Running the Application
