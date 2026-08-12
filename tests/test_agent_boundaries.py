@@ -4,7 +4,7 @@ from app.agents import create_planner, create_writer, create_editor
 
 def test_agent_least_privilege_boundaries():
     # Instantiate a dummy LLM to construct agents for verification
-    llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", google_api_key="AIzaSyDummyKeyForTestingPurposes12345")
+    llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash", google_api_key="AIzaSyDummyKeyForTestingPurposes12345")
     
     planner = create_planner(llm)
     writer = create_writer(llm)
